@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тайный Санта</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            border: 5px solid #b22222;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: "🎅";
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 40px;
+            opacity: 0.2;
+        }
+        
+        h1 {
+            color: #b22222;
+            margin-bottom: 25px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .name-display {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #1a2a6c;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 20px;
+            border: 3px dashed #b22222;
+            transition: all 0.3s ease;
+        }
+        
+        .name-display.empty {
+            color: #6c757d;
+            font-size: 1.8rem;
+            background: #f8f9fa;
+        }
+        
+        .name-display.self {
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            color: #d63031;
+            border-color: #d63031;
+            animation: pulse 2s infinite;
+        }
+        
+        .button {
+            background: linear-gradient(to right, #b21f1f, #fdbb2d);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            box-shadow: 0 5px 15px rgba(178, 31, 31, 0.4);
+            letter-spacing: 1px;
+        }
+        
+        .button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(178, 31, 31, 0.6);
+        }
+        
+        .button:active {
+            transform: translateY(1px);
+        }
+        
+        .button:disabled {
+            background: linear-gradient(to right, #6c757d, #adb5bd);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .button.secondary {
+            background: linear-gradient(to right, #1a2a6c, #2d3b8c);
+            box-shadow: 0 5px 15px rgba(26, 42, 108, 0.4);
+        }
+        
+        .button.secondary:hover {
+            box-shadow: 0 8px 20px rgba(26, 42, 108, 0.6);
+        }
+        
+        .button.warning {
+            background: linear-gradient(to right, #d63031, #e17055);
+            box-shadow: 0 5px 15px rgba(214, 48, 49, 0.4);
+        }
+        
+        .button.warning:hover {
+            box-shadow: 0 8px 20px rgba(214, 48, 49, 0.6);
+        }
+        
+        .status {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .current-santa {
+            background: #ffeaa7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #1a2a6c;
+            border: 2px solid #fdbb2d;
+        }
+        
+        .current-santa label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .santa-select {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            border: 2px solid #1a2a6c;
+            background: white;
+            color: #1a2a6c;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .santa-select option {
+            padding: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .remaining {
+            color: #1a2a6c;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .participants-list {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid #dee2e6;
+        }
+        
+        .participant {
+            background: #1a2a6c;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .participant.used {
+            background: #6c757d;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .participant.current {
+            background: #fdbb2d;
+            color: #1a2a6c;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(253, 187, 45, 0.8);
+        }
+        
+        .instructions {
+            background: #e9f7ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+            border-left: 5px solid #1a2a6c;
+        }
+        
+        .instructions h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .warning-message {
+            background: #ffeaa7;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 5px solid #d63031;
+            display: none;
+        }
+        
+        .warning-message.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(214, 48, 49, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(214, 48, 49, 0); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .self-notice {
+            color: #d63031;
+            font-weight: bold;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            display: none;
+        }
+        
+        .self-notice.show {
+            display: block;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .step {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #dee2e6;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .step.active {
+            background: #1a2a6c;
+            color: white;
+        }
+        
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .name-display {
+                font-size: 2.5rem;
+                min-height: 100px;
+            }
+            
+            .button {
+                padding: 15px 30px;
+                font-size: 1.2rem;
+                margin: 8px 0;
+                width: 100%;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+            }
+            
+            .santa-select {
+                font-size: 1.1rem;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎄 Тайный Санта 🎄</h1>
+        
+        <div class="step-indicator">
+            <div class="step active">1</div>
+            <div class="step">2</div>
+        </div>
+        
+        <div class="instructions">
+            <h3>Как пользоваться:</h3>
+            <ul>
+                <li><strong>Шаг 1:</strong> Выберите своё имя из списка ниже</li>
+                <li><strong>Шаг 2:</strong> Нажмите "Выбрать получателя" для случайного выбора</li>
+                <li>Если выпало ваше собственное имя, нажмите "Попался сам себе" для повторного выбора</li>
+                <li>Каждое имя можно вытащить только один раз</li>
+                <li>Когда все имена будут розданы, игра завершится</li>
+            </ul>
+        </div>
+        
+        <div class="current-santa" id="step1">
+            <label>Выберите ваше имя:</label>
+            <select id="santaSelect" class="santa-select">
+                <option value="">-- Выберите имя --</option>
+                <!-- Список имен будет заполнен скриптом -->
+            </select>
+        </div>
+        
+        <div id="nameDisplay" class="name-display empty">
+            Здесь появится имя получателя
+        </div>
+        
+        <div class="self-notice" id="selfNotice">
+            ⚠️ Вы вытащили сами себя! Нажмите кнопку ниже для повторного выбора.
+        </div>
+        
+        <div class="warning-message" id="warningMessage">
+            <strong>Внимание!</strong> Вы вытащили своё собственное имя. Нажмите кнопку "Попался сам себе", чтобы получить другого получателя.
+        </div>
+        
+        <div class="buttons-container">
+            <button id="drawButton" class="button" disabled>Выбрать получателя</button>
+            <button id="selfButton" class="button warning" disabled>Попался сам себе</button>
+            <button id="resetButton" class="button secondary">Начать заново</button>
+        </div>
+        
+        <div class="status">
+            <div class="remaining">
+                Осталось участников: <span id="remainingCount">11</span>
+            </div>
+            <div>После выбора запомните или запишите имя получателя!</div>
+        </div>
+        
+        <div class="participants-list" id="participantsList">
+            <!-- Список участников будет сгенерирован скриптом -->
+        </div>
+    </div>
+
+    <script>
+        // Список участников - ВАШ СПИСОК
+        const participants = [
+            "Андрей", "Настя", "Миша", "Дима", "Саша Курдогло", 
+            "Вадим", "Полина", "Саша Егоров", "Вика", "Кирюха", "Никита"
+        ];
+        
+        // Ключи для localStorage
+        const USED_PARTICIPANTS_KEY = 'secretSantaUsedParticipants';
+        const AVAILABLE_PARTICIPANTS_KEY = 'secretSantaAvailableParticipants';
+        const CURRENT_SANTA_KEY = 'secretSantaCurrentSanta';
+        const LAST_SELECTION_KEY = 'secretSantaLastSelection';
+        
+        // Инициализация данных
+        let usedParticipants = JSON.parse(localStorage.getItem(USED_PARTICIPANTS_KEY)) || [];
+        let availableParticipants = JSON.parse(localStorage.getItem(AVAILABLE_PARTICIPANTS_KEY)) || [...participants];
+        let currentSanta = localStorage.getItem(CURRENT_SANTA_KEY) || '';
+        let lastSelection = localStorage.getItem(LAST_SELECTION_KEY) || '';
+        
+        // Если в localStorage ничего нет, инициализируем заново
+        if (availableParticipants.length === 0 && usedParticipants.length === 0) {
+            availableParticipants = [...participants];
+            saveToLocalStorage();
+        }
+        
+        // Элементы DOM
+        const nameDisplay = document.getElementById('nameDisplay');
+        const drawButton = document.getElementById('drawButton');
+        const selfButton = document.getElementById('selfButton');
+        const resetButton = document.getElementById('resetButton');
+        const santaSelect = document.getElementById('santaSelect');
+        const warningMessage = document.getElementById('warningMessage');
+        const selfNotice = document.getElementById('selfNotice');
+        const remainingCount = document.getElementById('remainingCount');
+        const participantsList = document.getElementById('participantsList');
+        const step1 = document.getElementById('step1');
+        const step2 = document.querySelectorAll('.step-indicator .step')[1];
+        
+        // Заполняем выпадающий список именами участников
+        function populateSantaSelect() {
+            santaSelect.innerHTML = '<option value="">-- Выберите имя --</option>';
+            
+            participants.forEach(participant => {
+                const option = document.createElement('option');
+                option.value = participant;
+                option.textContent = participant;
+                santaSelect.appendChild(option);
+            });
+            
+            // Устанавливаем сохраненное значение, если есть
+            if (currentSanta) {
+                santaSelect.value = currentSanta;
+            }
+        }
+        
+        // Функция сохранения в localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem(USED_PARTICIPANTS_KEY, JSON.stringify(usedParticipants));
+            localStorage.setItem(AVAILABLE_PARTICIPANTS_KEY, JSON.stringify(availableParticipants));
+            localStorage.setItem(CURRENT_SANTA_KEY, currentSanta);
+            localStorage.setItem(LAST_SELECTION_KEY, lastSelection);
+        }
+        
+        // Функция проверки, является ли выбранный участник самим Сантой
+        function isSelfSelection(selectedName) {
+            return currentSanta && selectedName.toLowerCase() === currentSanta.toLowerCase();
+        }
+        
+        // Функция обновления интерфейса
+        function updateUI() {
+            // Обновляем счетчик
+            remainingCount.textContent = availableParticipants.length;
+            
+            // Обновляем список участников
+            participantsList.innerHTML = '';
+            
+            // Показываем всех участников
+            participants.forEach(participant => {
+                const participantElement = document.createElement('div');
+                participantElement.className = `participant ${usedParticipants.includes(participant) ? 'used' : ''} ${participant === currentSanta ? 'current' : ''}`;
+                participantElement.textContent = participant;
+                participantsList.appendChild(participantElement);
+            });
+            
+            // Обновляем индикатор шагов
+            const steps = document.querySelectorAll('.step');
+            if (currentSanta) {
+                steps[0].classList.remove('active');
+                steps[0].classList.add('completed');
+                steps[1].classList.add('active');
+            } else {
+                steps[0].classList.add('active');
+                steps[0].classList.remove('completed');
+                steps[1].classList.remove('active');
+            }
+            
+            // Проверяем, является ли последний выбор самим Сантой
+            const isSelf = isSelfSelection(lastSelection);
+            
+            // Обновляем отображение в зависимости от ситуации
+            if (lastSelection) {
+                nameDisplay.textContent = lastSelection;
+                nameDisplay.classList.remove('empty');
+                
+                if (isSelf) {
+                    nameDisplay.classList.add('self');
+                    warningMessage.classList.add('show');
+                    selfNotice.classList.add('show');
+                    selfButton.disabled = false;
+                } else {
+                    nameDisplay.classList.remove('self');
+                    warningMessage.classList.remove('show');
+                    selfNotice.classList.remove('show');
+                    selfButton.disabled = true;
+                }
+            } else {
+                nameDisplay.textContent = currentSanta ? 'Нажмите "Выбрать получателя"' : 'Сначала выберите ваше имя';
+                nameDisplay.classList.add('empty');
+                nameDisplay.classList.remove('self');
+                warningMessage.classList.remove('show');
+                selfNotice.classList.remove('show');
+                selfButton.disabled = true;
+            }
+            
+            // Активируем кнопку выбора, если выбрано имя
+            drawButton.disabled = !currentSanta;
+            
+            // Блокируем кнопки, если участников не осталось
+            if (availableParticipants.length === 0) {
+                drawButton.disabled = true;
+                drawButton.textContent = 'Все имена розданы!';
+                selfButton.disabled = true;
+                
+                if (!isSelfSelection(lastSelection)) {
+                    nameDisplay.textContent = '🎅 Игра завершена! 🎄';
+                }
+            } else {
+                drawButton.textContent = 'Выбрать получателя';
+                
+                // Проверяем, есть ли доступные участники кроме самого Санты
+                const hasOtherParticipants = availableParticipants.some(p => !isSelfSelection(p));
+                if (!hasOtherParticipants && currentSanta) {
+                    drawButton.disabled = true;
+                    drawButton.textContent = 'Остались только вы';
+                }
+            }
+            
+            // Блокируем кнопку "Попался сам себе", если нет текущего выбора
+            if (!lastSelection) {
+                selfButton.disabled = true;
+            }
+        }
+        
+        // Функция выбора случайного участника
+        function drawParticipant() {
+            if (!currentSanta) {
+                alert('Пожалуйста, сначала выберите ваше имя из списка!');
+                santaSelect.focus();
+                return;
+            }
+            
+            if (availableParticipants.length === 0) {
+                alert('Все имена уже были розданы!');
+                return;
+            }
+            
+            // Проверяем, есть ли доступные участники кроме самого Санты
+            const availableWithoutSelf = availableParticipants.filter(p => !isSelfSelection(p));
+            
+            if (availableWithoutSelf.length === 0) {
+                alert('Остались только вы сами! Нажмите "Начать заново", чтобы перезапустить игру.');
+                return;
+            }
+            
+            // Выбираем случайного участника (исключая самого Санту)
+            const randomIndex = Math.floor(Math.random() * availableWithoutSelf.length);
+            const selectedParticipant = availableWithoutSelf[randomIndex];
+            
+            // Удаляем выбранного участника из доступных и добавляем в использованные
+            const indexInAvailable = availableParticipants.indexOf(selectedParticipant);
+            if (indexInAvailable !== -1) {
+                availableParticipants.splice(indexInAvailable, 1);
+            }
+            usedParticipants.push(selectedParticipant);
+            
+            // Сохраняем выбор
+            lastSelection = selectedParticipant;
+            
+            // Обновляем интерфейс
+            updateUI();
+            
+            // Показываем уведомление
+            if (!isSelfSelection(selectedParticipant)) {
+                showNotification(`Выбран: ${selectedParticipant}`);
+            }
+            
+            // Сохраняем в localStorage
+            saveToLocalStorage();
+        }
+        
+        // Функция для обработки ситуации "попался сам себе"
+        function handleSelfSelection() {
+            if (!lastSelection || !isSelfSelection(lastSelection)) {
+                return;
+            }
+            
+            // Возвращаем имя Санты обратно в доступные (если его там нет)
+            if (!availableParticipants.includes(lastSelection)) {
+                availableParticipants.push(lastSelection);
+            }
+            
+            // Удаляем имя Санты из использованных (если оно там есть)
+            const indexInUsed = usedParticipants.indexOf(lastSelection);
+            if (indexInUsed !== -1) {
+                usedParticipants.splice(indexInUsed, 1);
+            }
+            
+            // Сбрасываем последний выбор
+            lastSelection = '';
+            
+            // Обновляем интерфейс
+            updateUI();
+            
+            // Сохраняем в localStorage
+            saveToLocalStorage();
+            
+            // Предлагаем выбрать снова
+            setTimeout(() => {
+                alert('Теперь вы можете выбрать другого получателя. Нажмите "Выбрать получателя" снова.');
+                drawButton.focus();
+            }, 300);
+        }
+        
+        // Функция показа уведомления
+        function showNotification(message) {
+            // Создаем элемент уведомления
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #1a2a6c;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                z-index: 1000;
+                font-weight: bold;
+                transform: translateX(150%);
+                transition: transform 0.5s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Показываем уведомление
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            // Убираем уведомление через 3 секунды
+            setTimeout(() => {
+                notification.style.transform = 'translateX(150%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 3000);
+        }
+        
+        // Функция сброса игры
+        function resetGame() {
+            if (confirm('Вы уверены, что хотите начать игру заново? Все текущие результаты будут потеряны.')) {
+                usedParticipants = [];
+                availableParticipants = [...participants];
+                lastSelection = '';
+                currentSanta = '';
+                santaSelect.value = '';
+                
+                saveToLocalStorage();
+                populateSantaSelect();
+                updateUI();
+                
+                showNotification('Игра сброшена! Выберите ваше имя и начните заново.');
+                santaSelect.focus();
+            }
+        }
+        
+        // Обработчики событий
+        drawButton.addEventListener('click', drawParticipant);
+        selfButton.addEventListener('click', handleSelfSelection);
+        resetButton.addEventListener('click', resetGame);
+        
+        // Обработчик выбора имени Санты
+        santaSelect.addEventListener('change', () => {
+            currentSanta = santaSelect.value.trim();
+            saveToLocalStorage();
+            updateUI();
+            
+            // Если выбрано имя, активируем кнопку и фокусируемся на ней
+            if (currentSanta) {
+                setTimeout(() => {
+                    drawButton.focus();
+                }, 100);
+            }
+        });
+        
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            populateSantaSelect();
+            updateUI();
+            
+            // Фокус на выпадающем списке, если имя не выбрано
+            if (!currentSanta) {
+                setTimeout(() => {
+                    santaSelect.focus();
+                }, 500);
+            }
+        });
+        
+        // Добавляем возможность сброса по двойному клику на заголовок
+        document.querySelector('h1').addEventListener('dblclick', () => {
+            resetGame();
+        });
+    </script>
+</body>
+</html>
